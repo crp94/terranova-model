@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "TerraNova: A Foundation Model for the Anthropocene"
+authors:
+  - family-names: Rodriguez-Pardo
+    given-names: Carlos
+  - family-names: Tavoni
+    given-names: Massimo
+year: 2026
+identifiers:
+  - type: other
+    value: "arXiv:2607.29527"
+url: "https://arxiv.org/abs/2607.29527"
+license: Apache-2.0

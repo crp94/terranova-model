@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+tests/fixtures/*.safetensors
+*.tn
+*.tn.json
+examples/output/

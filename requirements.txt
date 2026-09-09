@@ -1,0 +1,9 @@
+# Core runtime, pinned to the versions used for the release verification (Python 3.14, Linux).
+# pyproject.toml carries the looser floors used by `pip install`.
+torch==2.14.0
+numpy==2.5.3
+safetensors==0.8.0
+huggingface_hub==1.30.0
+# Optional `[geo]` extra, verified with:
+# geopandas==1.1.4
+# shapely==2.1.2
