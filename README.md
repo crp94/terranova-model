@@ -32,9 +32,9 @@ minutes on a laptop.
 ## Install
 
 ```bash
-pip install git+https://github.com/crp94/terranova-model
+pip install terranova
 # with the optional geo helpers (coordinate -> ISO3, land mask)
-pip install "terranova[geo] @ git+https://github.com/crp94/terranova-model"
+pip install "terranova[geo]"
 ```
 
 Needs Python 3.10 or later. Tested on Linux and on macOS with Apple silicon; not tested on Windows.
