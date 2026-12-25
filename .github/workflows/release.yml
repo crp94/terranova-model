@@ -1,0 +1,68 @@
+# Builds the package, tests the built wheel, and publishes it to PyPI through trusted publishing.
+# Pull requests and manual runs stop after the tests; only a pushed v* tag publishes.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [pyproject.toml, MANIFEST.in, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check that the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: test -f "dist/terranova-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: dist, path: dist/, if-no-files-found: error}
+
+  test:
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]  # macOS runners are often unavailable; test there by hand
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: {shell: bash}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "${{ matrix.python }}"}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: dist, path: dist/}
+      - name: Install CPU-only torch (the default Linux wheel pulls in CUDA)
+        if: runner.os == 'Linux'
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install dist/*.whl pytest
+      - run: terranova --help
+      - name: Run the sdist's tests against the installed wheel
+        run: |
+          mkdir sdist && tar xzf dist/*.tar.gz -C sdist --strip-components=1
+          rm -r sdist/terranova
+          cd sdist && python -m pytest -q -m "not network"
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/terranova/
+    permissions:
+      id-token: write  # lets PyPI verify this workflow; no token is stored
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: dist, path: dist/}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3

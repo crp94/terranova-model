@@ -11,9 +11,9 @@ coordinate, country and year.
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-crp94%2Fterranova-ffd21e.svg)](https://huggingface.co/crp94/terranova)
 [![Project page](https://img.shields.io/badge/project-page-0a7bbb.svg)](https://carlosrodriguezpardo.es/projects/TerraNova/)
 [![CI](https://github.com/crp94/terranova-model/actions/workflows/ci.yml/badge.svg)](https://github.com/crp94/terranova-model/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Code licence](https://img.shields.io/badge/code-Apache--2.0-green.svg)](LICENSE)
-[![Weights licence](https://img.shields.io/badge/weights-CC%20BY%204.0-lightgrey.svg)](LICENSE-WEIGHTS.md)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://github.com/crp94/terranova-model/blob/main/pyproject.toml)
+[![Code licence](https://img.shields.io/badge/code-Apache--2.0-green.svg)](https://github.com/crp94/terranova-model/blob/main/LICENSE)
+[![Weights licence](https://img.shields.io/badge/weights-CC%20BY%204.0-lightgrey.svg)](https://github.com/crp94/terranova-model/blob/main/LICENSE-WEIGHTS.md)
 
 </div>
 
@@ -27,15 +27,27 @@ minutes on a laptop.
 | **Outputs** | 256-d embeddings; evidential (NIG) predictions for 1,024 trained variables; calibrated intervals for adapted ones |
 | **Adaptation** | fresh task row + rank-4 MiSS (also LoRA, VeRA, linear probe) on the frozen backbone |
 | **Weights** | 363,431,610 parameters, fp32 safetensors (1.45 GB), [crp94/terranova](https://huggingface.co/crp94/terranova) |
-| **Verified** | reproduces the original training code to `atol=1e-5` (`tests/test_equivalence.py`) |
+| **Verified** | reproduces the original training code to `atol=1e-5` on Linux (`tests/test_equivalence.py`) |
 
 ## Install
 
 ```bash
-pip install git+https://github.com/crp94/terranova-model
+pip install terranova
 # with the optional geo helpers (coordinate -> ISO3, land mask)
-pip install "terranova[geo] @ git+https://github.com/crp94/terranova-model"
+pip install "terranova[geo]"
 ```
+
+Needs Python 3.10 or later. Tested on Linux, Windows and macOS with Apple silicon.
+A GPU is optional. Times below were measured on a MacBook Pro with an Apple M5 and 16 GB of memory,
+using the CPU only:
+
+| Step | Time |
+|---|---|
+| Clean install with `pip` (about 0.8 GB on disk) | about 1.5 min |
+| First `from_pretrained` call | downloads 1.45 GB, once |
+| Load the model and predict (`examples/02_predict_trained_task.py`) | under 10 s |
+
+On Linux the default PyTorch wheel also installs CUDA libraries, so the download is larger.
 
 ## Quick start
 
@@ -103,9 +115,11 @@ map), `02_predict_trained_task.py` (gridded and country predictions), `03_adapt_
 - Checkpoint: run `evidential_full_512_drop015_tr2048_s42`, EMA weights, epoch 126, global step
   4,195,121.
 
-Verification: the release reproduces the original training code on 512 Fibonacci-sphere points x
-4 years, 247 countries x 3 years and 24 tasks, to `atol=1e-5` (`tests/test_equivalence.py`), and a
-rank-4 MiSS adaptation matches the original harness to `1.7e-5`.
+Verification: on Linux, the release reproduces the original training code on 512 Fibonacci-sphere
+points x 4 years, 247 countries x 3 years and 24 tasks, to `atol=1e-5` (`tests/test_equivalence.py`),
+and a rank-4 MiSS adaptation matches the original harness to `1.7e-5`. On Apple silicon,
+floating-point differences reach 2e-4 on the same points, in embeddings with a root mean square of 1,
+so the first of these tests fails there at its strict tolerance.
 
 ## Adaptation
 
@@ -123,10 +137,9 @@ frozen backbone. Trainable-parameter counts below are for the released architect
 
 The transformer's attention `out_proj` layers are not adapted: in the paper's original harness the
 adapters attached there were inert (`nn.MultiheadAttention` reads `out_proj.weight`/`.bias`
-directly rather than calling its `forward()`), so the paper's reported PEFT parameter counts
-included 16 x 1024 x rank parameters per mode that had no effect on the output. This release's
-`Adapter.n_trainable` counts effective parameters only, so it will read lower than the paper's
-figures for the same mode and rank.
+directly rather than calling its `forward()`) and had no effect on the output. Version 1 of the arXiv
+preprint includes them in its parameter counts and `Adapter.n_trainable` does not, so the counts
+above are lower: for rank-4 MiSS, 350,464 here against 416,000 in the preprint.
 
 Calibrate on data you did not fit on. `Adapter.calibrate(...)` fits a sigma-scaling constant and,
 per requested level, a split-conformal multiplier from held-out `(coords|countries, year, value)`

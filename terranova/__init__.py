@@ -1,5 +1,5 @@
 """TerraNova inference package."""
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .config import ArchConfig
 from .inference import TerraNova, Prediction

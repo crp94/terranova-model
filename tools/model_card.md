@@ -6,6 +6,14 @@ tags:
   - foundation-model
   - geospatial
   - uncertainty
+  - climate
+  - embeddings
+  - location-encoder
+  - earth-science
+  - spatiotemporal
+  - uncertainty-quantification
+  - downscaling
+  - economics
 pipeline_tag: feature-extraction
 ---
 
@@ -52,7 +60,7 @@ on the 0.25-degree (721 x 1440) WorldTensor grid.
 ## How to use
 
 ```bash
-pip install git+https://github.com/crp94/terranova-model
+pip install terranova
 ```
 
 ```python
