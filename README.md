@@ -37,7 +37,7 @@ pip install terranova
 pip install "terranova[geo]"
 ```
 
-Needs Python 3.10 or later. Tested on Linux and on macOS with Apple silicon; not tested on Windows.
+Needs Python 3.10 or later. Tested on Linux, Windows and macOS with Apple silicon.
 A GPU is optional. Times below were measured on a MacBook Pro with an Apple M5 and 16 GB of memory,
 using the CPU only:
 
