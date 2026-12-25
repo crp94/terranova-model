@@ -6,6 +6,14 @@ tags:
   - foundation-model
   - geospatial
   - uncertainty
+  - climate
+  - embeddings
+  - location-encoder
+  - earth-science
+  - spatiotemporal
+  - uncertainty-quantification
+  - downscaling
+  - economics
 pipeline_tag: feature-extraction
 ---
 
