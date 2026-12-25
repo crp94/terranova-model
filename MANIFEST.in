@@ -1,0 +1,6 @@
+# The sdist ships the package, the examples and the tests that run without the released weights.
+include CITATION.cff LICENSE-WEIGHTS.md
+recursive-include examples *.py
+recursive-include tests *.py
+# needs the released weights and a 5 MB fixture; run it from a repository checkout
+exclude tests/test_equivalence.py
